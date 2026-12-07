@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f3ed">
+    <title>Zuby orka — příběh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --paper: #f6f3ed;
+            --surface: #fffefa;
+            --ink: #292b28;
+            --muted: #777a72;
+            --line: #e8e4da;
+            --accent: #637c61;
+            --accent-soft: #e9eee5;
+            --reader-font: 'Literata', Georgia, serif;
+            --reader-size: 19px;
+            --reader-leading: 1.9;
+            --reader-width: 820px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        button,
+        select,
+        input {
+            font: inherit;
+        }
+
+        .layout {
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 4;
+            width: 286px;
+            padding: 28px 22px 24px;
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+
+
+
+        .brand-name {
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-size: 19px;
+            letter-spacing: -.3px;
+        }
+
+        .brand-caption {
+            margin-top: 2px;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .side-heading {
+            margin: 27px 8px 12px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+
+        .chapter-list {
+            display: grid;
+            gap: 5px;
+        }
+
+        .chapter-link {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 11px 10px;
+            color: #65675f;
+            font-size: 13px;
+            text-decoration: none;
+            border-radius: 9px;
+            transition: background .2s, color .2s;
+        }
+
+        .chapter-link:hover,
+        .chapter-link.active {
+            background: var(--accent-soft);
+            color: #3e5940;
+        }
+
+        .chapter-number {
+            width: 24px;
+            height: 24px;
+            flex: 0 0 24px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #e6e5dc;
+            border-radius: 7px;
+            color: #888b81;
+            font-size: 10px;
+        }
+
+        .chapter-link.active .chapter-number {
+            border-color: #c9d6c5;
+            background: #dce7d8;
+            color: #4a684b;
+        }
+
+        .settings {
+            margin-top: 6px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+        }
+
+        .control {
+            margin: 0 7px 19px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 9px;
+            color: #55584f;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .control-value {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 400;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 11px;
+            color: var(--ink);
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        select:focus,
+        input:focus-visible,
+        button:focus-visible,
+        a:focus-visible {
+            outline: 2px solid #8eaa88;
+            outline-offset: 2px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .range-ends {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+            color: #a0a096;
+            font-size: 10px;
+        }
+
+        .theme-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .theme-option {
+            height: 37px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .theme-option::after {
+            content: '';
+            position: absolute;
+            inset: 9px 10px;
+            border-radius: 3px;
+        }
+
+        .theme-option[data-theme="light"] {
+            background: #f5f2eb;
+        }
+
+        .theme-option[data-theme="light"]::after {
+            background: #d7d2c7;
+        }
+
+        .theme-option[data-theme="sepia"] {
+            background: #efe3ce;
+        }
+
+        .theme-option[data-theme="sepia"]::after {
+            background: #c8b18d;
+        }
+
+        .theme-option[data-theme="dark"] {
+            background: #292d2b;
+            border-color: #292d2b;
+        }
+
+        .theme-option[data-theme="dark"]::after {
+            background: #72796f;
+        }
+
+        .theme-option.selected {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .background-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 11px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        input[type="color"] {
+            width: 35px;
+            height: 30px;
+            padding: 2px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: var(--surface);
+            cursor: pointer;
+        }
+
+        .align-options {
+            display: flex;
+            gap: 7px;
+        }
+
+        .align-button {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            color: var(--muted);
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .align-button.selected {
+            border-color: #c9d6c5;
+            color: #486349;
+            background: var(--accent-soft);
+        }
+
+        .sidebar-foot {
+            margin-top: auto;
+            padding: 17px 7px 0;
+            border-top: 1px solid var(--line);
+            color: #8b8d84;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .main {
+            min-height: 100vh;
+            margin-left: 286px;
+        }
+
+        .topbar {
+            height: 66px;
+            padding: 0 6.5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(220, 216, 206, .75);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .crumb {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .crumb strong {
+            color: #54574f;
+            font-weight: 600;
+        }
+
+        .top-note {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .top-note span {
+            color: var(--accent);
+            font-size: 15px;
+        }
+
+        .reading-wrap {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 74px 48px 100px;
+        }
+
+        .story-head {
+            max-width: var(--reader-width);
+            margin: 0 auto 62px;
+        }
+
+
+
+        h1 {
+            margin: 17px 0 12px;
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-size: clamp(42px, 6vw, 66px);
+            line-height: 1.04;
+            letter-spacing: -1.7px;
+            font-weight: 400;
+        }
+
+
+
+
+        .chapter {
+            max-width: var(--reader-width);
+            margin: 0 auto 76px;
+            scroll-margin-top: 35px;
+        }
+
+        .chapter-heading {
+            margin: 0 0 26px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .chapter-kicker {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        .chapter-heading h2 {
+            margin: 0;
+            font-family: 'DM Serif Display', Georgia, serif;
+            font-size: 30px;
+            line-height: 1.25;
+            font-weight: 400;
+            letter-spacing: -.35px;
+        }
+
+        .prose {
+            font-family: var(--reader-font);
+            font-size: var(--reader-size);
+            line-height: var(--reader-leading);
+            text-align: left;
+        }
+
+        .prose p {
+            margin: 0 0 1.2em;
+        }
+
+
+
+
+
+        .footer {
+            max-width: var(--reader-width);
+            margin: 0 auto;
+            padding-top: 25px;
+            border-top: 1px solid var(--line);
+            color: #888a81;
+            font-family: 'Literata', serif;
+            font-size: 12px;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .mobile-toggle {
+            display: none;
+        }
+
+        body[data-theme="sepia"] {
+            --paper: #eee5d6;
+            --surface: #f8f1e5;
+            --ink: #44392d;
+            --muted: #817361;
+            --line: #dfd2bd;
+            --accent: #96734a;
+            --accent-soft: #e9dcc6;
+        }
+
+        body[data-theme="dark"] {
+            color-scheme: dark;
+            --paper: #202422;
+            --surface: #272c29;
+            --ink: #e4e3db;
+            --muted: #a4a69c;
+            --line: #3b413c;
+            --accent: #a9bf9f;
+            --accent-soft: #343e34;
+        }
+
+        body[data-theme="dark"] .chapter-link {
+            color: #bec0b6;
+        }
+
+        body[data-theme="dark"] .chapter-link:hover,
+        body[data-theme="dark"] .chapter-link.active {
+            color: #d1e0c8;
+        }
+
+        body[data-theme="dark"] .chapter-number {
+            border-color: #414841;
+            color: #a4a69c;
+        }
+
+        body[data-theme="dark"] .chapter-link.active .chapter-number {
+            border-color: #596752;
+            background: #455242;
+            color: #e1eadb;
+        }
+
+        body[data-theme="dark"] select,
+        body[data-theme="dark"] .align-button {
+            color: var(--ink);
+            background: #303632;
+            border-color: var(--line);
+        }
+
+        body[data-theme="dark"] .align-button.selected {
+            background: var(--accent-soft);
+        }
+
+        body[data-theme="dark"] .control-label,
+        body[data-theme="dark"] .crumb strong {
+            color: #d1d1c8;
+        }
+
+        body[data-theme="dark"] .topbar {
+            border-color: var(--line);
+        }
+
+        body[data-theme="dark"] .theme-option[data-theme="light"]::after {
+            background: #d7d2c7;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 260px;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                box-shadow: 12px 0 35px #18191412;
+            }
+
+            body.panel-open .sidebar {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .mobile-toggle {
+                display: grid;
+                place-items: center;
+                width: 35px;
+                height: 35px;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                color: var(--ink);
+                background: var(--surface);
+                cursor: pointer;
+            }
+
+            .topbar {
+                padding: 0 22px;
+            }
+
+            .reading-wrap {
+                padding: 55px 28px 75px;
+            }
+
+            .story-head,
+            .chapter,
+            .footer {
+                max-width: 680px;
+            }
+
+            body.panel-open::after {
+                content: '';
+                position: fixed;
+                inset: 0;
+                z-index: 3;
+                background: #161a164d;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .top-note {
+                display: none;
+            }
+
+            .reading-wrap {
+                padding: 42px 22px 60px;
+            }
+
+            .story-head {
+                margin-bottom: 47px;
+            }
+
+            .chapter-heading h2 {
+                font-size: 26px;
+            }
+
+            .story-meta {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="light">
+    <aside class="sidebar" aria-label="Nastavení čtení a kapitoly">
+
+        <div class="side-heading">Obsah příběhu</div>
+        <nav class="chapter-list" aria-label="Kapitoly">
+            <a class="chapter-link active" href="#kapitola-1"><span
+                    class="chapter-number">01</span><span>Probuzení</span></a>
+            <a class="chapter-link" href="#kapitola-2"><span class="chapter-number">02</span><span>Cesta do orčího
+                    údolí</span></a>
+            <a class="chapter-link" href="#kapitola-3"><span class="chapter-number">03</span><span>Cesta z orčího
+                    údolí</span></a>
+            <a class="chapter-link" href="#kapitola-4"><span class="chapter-number">04</span><span>Probuzení</span></a>
+        </nav>
+        <div class="side-heading">Nastavení čtení</div>
+        <div class="settings">
+            <div class="control"><label class="control-label" for="font-family">Typ písma</label><select
+                    id="font-family">
+                    <option value="literata">Literata — knižní</option>
+                    <option value="georgia">Georgia — klasické</option>
+                    <option value="palatino">Palatino — elegantní</option>
+                    <option value="garamond">Garamond — tradiční</option>
+                    <option value="times">Times New Roman — novinové</option>
+                    <option value="sans">DM Sans — jednoduché</option>
+                    <option value="verdana">Verdana — přehledné</option>
+                    <option value="system">Systémové</option>
+                </select></div>
+            <div class="control"><label class="control-label" for="font-size">Velikost písma <span class="control-value"
+                        id="font-size-value">19 px</span></label><input id="font-size" type="range" min="15" max="26"
+                    value="19">
+                <div class="range-ends"><span>Menší</span><span>Větší</span></div>
+            </div>
+            <div class="control"><label class="control-label" for="line-height">Výška řádku <span class="control-value"
+                        id="line-height-value">1,9</span></label><input id="line-height" type="range" min="14" max="24"
+                    value="19">
+                <div class="range-ends"><span>Těsnější</span><span>Volnější</span></div>
+            </div>
+            <div class="control"><label class="control-label" for="text-width">Šířka textu <span class="control-value"
+                        id="text-width-value">820 px</span></label><input id="text-width" type="range" min="520"
+                    max="1100" step="20" value="820">
+                <div class="range-ends"><span>Úzká</span><span>Široká</span></div>
+            </div>
+            <div class="control">
+                <div class="control-label">Pozadí stránky</div>
+                <div class="theme-options" role="group" aria-label="Pozadí stránky"><button
+                        class="theme-option selected" data-theme="light" aria-label="Světlé téma"
+                        aria-pressed="true"></button><button class="theme-option" data-theme="sepia"
+                        aria-label="Sépiové pozadí" aria-pressed="false"></button><button class="theme-option"
+                        data-theme="dark" aria-label="Tmavé pozadí" aria-pressed="false"></button></div>
+                <label class="background-picker" for="background-color"><input id="background-color" type="color"
+                        value="#f6f3ed"><span>Vlastní barva pozadí</span></label>
+            </div>
+            <div class="control">
+                <div class="control-label">Zarovnání textu</div>
+                <div class="align-options" role="group" aria-label="Zarovnání textu"><button
+                        class="align-button selected" data-align="left" aria-pressed="true">Vlevo</button><button
+                        class="align-button" data-align="justify" aria-pressed="false">Do bloku</button></div>
+            </div>
+        </div>
+    </aside>
+    <main class="main">
+        <header class="topbar">
+            <div class="crumb"><button class="mobile-toggle" id="panel-toggle" aria-label="Otevřít nastavení"
+                    aria-expanded="false">☰</button><span>Knihovna</span><span>›</span><strong>Krátké příběhy</strong>
+            </div>
+
+        </header>
+        <div class="reading-wrap">
+            <header class="story-head">
+
+                <h1>Biologa zakázka</h1>
+
+            </header>
+            <article id="content">
+                <section class="chapter" id="kapitola-1">
+                    <div class="chapter-heading"><span class="chapter-kicker">Kapitola první</span>
+                        <h2>probuzení</h2>
+                    </div>
+                    <div class="prose">
+                        <p>Probudil jsem se, ani nevím jak, na mostě. Bez věcí, bez oblečení, v inventáři yangy sotva na
+                            červený elixíry typu S. Nestalo se mi to poprvý, takže jsem nebyl překvapený. Možná bych měl
+                            přestat popíjet kurare za skladem a věnovat se něčemu hodnotnějšímu. Ale kdo potom těm
+                            všivákům ze žlutý říše ukáže, zač je toho smršť meče na P.</p>
+                        <p>No, co se dá dělat. Sebral jsem ze země meč +0 a vydal se posekat pár divokých psů, abych si
+                            vydělal alespoň na plátové brnění mnicha. Škoda, že jsem se během studijních let nenaučil
+                            kombo - takhle musím sekat ty potvory na čtyři rány. Raz, dva, tři, čtyři. Raz, dva, tři,
+                            čtyři a takhle pořád dokola. Sem tam padne nějaká hromádka yangů, sem tam zase bylinka nebo
+                            runa na vylepšení.</p>
+                        <p>Po chvilce dropování mi došla energie a tak jsem se rozhodl, že se posadím na pařez u
+                            Biologovy jurty. Biolog byl jako vždycky zaneprázdněn výzkumem, a tak si ani nevšiml, že
+                            jsem si u pařezu rozložil celý inventář a začal třídit důležité věci od těch, který pak
+                            prodám obchodnici se smíšeným zbožím ve městě. Jako obvykle mi nepadlo nic, co by mě dostalo
+                            ze svrabu. No nic, dotřídím inventář, zajdu do města a nechám se u velitele města naverbovat
+                            do vojenských řad. Strava nic moc, většinou knedlo vepřo zelo se dvěma vejci, ale pořád
+                            lepší než to, co vyžebrá opilec na námku.</p>
+                        <p>Když jsem inventář dotřídil, byl jsem připraven vydat se do města, prodat věci a sehnat si
+                            větrné boty - nejdůležitější část vybavení každého auráka. V tu ránu na mě zakřičel biolog,
+                            "hej ty tam, nesháníš práci? Hledám někoho, kdo mi z údolí Seungryong přinese zuby orka.
+                            Bohatě se ti odměním." O práci pro biologa jsem samozřejmě zájem měl, ale nechtěl jsem to
+                            dát hned najevo, abych získal lepší pozici pro vyjednávání. "No nevím" odvětil jsem. "Práce
+                            mám až nad hlavu, nevím, kam dřív." "Dám ti dvakrát tolik. Spěchá to," nezdráhal se biolog.
+                            "Dohodnuto. Ale kolik je dvakrát tolik?" zeptal jsem se biologa. "To se dohodneme potom.
+                            Důležité je, že jich potřebuju alespoň deset. Tady máš FMS +9 s průmkou 40, tím svým mečíkem
+                            bys neusekal ani divokýho lučištníka, který by tě mohl přepadnout po cestě. A teď už nasedni
+                            na koně a upaluj." "Já nemám koně. Ze zkoušky mě vyhodili, protože jsem z něj sesedl, když
+                            jsem v Bakře pomáhal obchodnímu cestujícímu porazit Mahona v páce." "Slyšel jsem dobře?
+                            Mahona v páce?" nechápavě odpověděl pohledem biolog. "Nuže dobrá, tady máš alespoň fialový
+                            elixír. Jo a ještě jedna malá drobnost, pokud mi ty zuby orka nepřineseš do tří dnů, tak si
+                            vezmu tvoje," zavtipkoval biolog.</p>
+                    </div>
+                    <div class="chapter-end"><span class="endmark">✦</span><span>Konec kapitoly</span><span
+                            class="endmark">✦</span></div>
+                </section>
+                <section class="chapter" id="kapitola-2">
+                    <div class="chapter-heading"><span class="chapter-kicker">Kapitola druhá</span>
+                        <h2>cesta do orčího údolí</h2>
+                    </div>
+                    <div class="prose">
+                        <p>Posilněn fialovým elixírem se moje nohy zdály jako by byly obuté v těch nejrychlejších
+                            větrných botách v celé modré říši. V extázi jsem probíhal Pyungmoo sem a tam asi dvě hodiny
+                            než jsem si
+                            uvědomil, že mám cíl - donést biologovi 10 zubů černýho orka. To už ale bylo pozdě. Elixír
+                            začal vyprchávat a na mě padla únava. Cejtil jsem se stejně jako tehdy, když mě Bera se
+                            svojí ochrankou v podobě dvou hnědých medvědů celou noc naháněl po Pyungmoo, a to jenom
+                            proto, že jsem si potřeboval na louce pod portálem do Bakry nadropit pár medvědích jater.
+                        </p>
+                        <p>Byl jsem úplně vyřízený. Musel jsem se posadit na kámen, nohy už mě zkrátka nemohly ani o
+                            sekundu dýl unýst. Kdybych měl alespoň prut a červa, abych si mohl chytit pstruha nebo
+                            mřenku, nebo kdybych měl alespoň yangy na prut a červa, nebo alespoň yangy na pstruha...
+                            nebo mřenku.</p>
+                        <p>Býval jsem opravdový válečník, sekal jsem z WH meteory pádu v metinlandu, dropoval
+                            mapy pokladů, naháněl místnosti plný spáráků a ze swampu si odvážel plný inventář
+                            platinových prutů. A teď jsem kdo? Dopadl jsem hůř, než divoký poddaný - ten má alespoň svůj
+                            palouk pod mostem v Bakře a žije tam svůj skromný poddaný život. Narozdíl ode mě má dokonce
+                            i šanci na nějaký ten kus drahokamu nebo shuriken, ale já mám šanci tak maximálně na to, že
+                            mě sežere Lycos.</p>
+                        <p>Vtom se jako meteor z nebes, z čista jasna zjevil obchodní cestující. Ten obchodní cestující
+                            kterému jsem pomohl vyhrát páku nad Mahonem. "Obchodníku, to jsem já. Aurák co ti pomohl
+                            zvítězit nad Mahonem. Aurák, kterému jsi slíbil pomoc, až ji bude nejvíc potřebovat.
+                            Potřeboval bych se dostat do údolí orků." "Co bylo, to bylo. Mám práce nad hlavu, nemůžu ti
+                            pomoct," odvětil obchodník. "Ale měli jsme dohodu." "Víš kolik takových dohod už bylo
+                            porušeno?" mávl na mě a pokračoval dál v cestě. Kdybych byl jen trochu při síle střelil bych
+                            mu takovej trojcestnej střih, že by ho ani Yohan nepoznal. Jenže já byl slabej jako jedák s
+                            průmkou 20 %.</p>
+                        <p>Když už jsem se nemohl cejtit hůř, v nebesích zahřmělo a vedle mě dopadl meteor Smutku.
+                            Dopadl na místo, kde jsem měl položený FMS od biologa, který samozřejmě náraz nevydrželo a
+                            rozpadlo se vejpůl. Já se na to, rozezlil jsem tak moc, že se mi samo aktivovalo bojové
+                            zuření. "Pádit", zařval jsem a naběhl jsem do meteoru Smutku takovou rychlostí, že se
+                            roztříštil na milion malých kousků. "Zač je toho pádit, ty jeden, ty jeden, vidím vážně to,
+                            co právě vidím? Kniha aury meče. Z meteoru mi dropla kniha aury meče," řekl jsem nahlas.
+                            Obchodní cestující zkameněl, jako by snad spatřil samotnou modrou smrt. Otočil se, upřeně se
+                            na mě podíval a řekl: "Tak to je jiná, za takovou knihu tě vezmu do údolí a klidně ti u toho
+                            ještě zazpívám." Neměl jsem na vybranou a musel obchodníkovu nabídku přijmout.</p>
+                    </div>
+                    <div class="chapter-end"><span class="endmark">✦</span><span>Konec kapitoly</span><span
+                            class="endmark">✦</span></div>
+                </section>
+                <section class="chapter" id="kapitola-3">
+                    <div class="chapter-heading"><span class="chapter-kicker">Kapitola třetí</span>
+                        <h2>Orci a Arahani</h2>
+                    </div>
+                    <div class="prose">
+                        <p>Když mě obchodní cestující vysadil u chrámu Hwang, zbývaly mi zhruba dva západy slunce na
+                            doručení zásilky. Kromě toho, že mě bolela hlava z obchodníkova skřehotu, problém byl v tom,
+                            že jsem neměl zbraň, kterou bych ty černý stvůry posekal. Musel jsem vymyslet plán. U chrámu
+                            Hwang se potulovala parta tmavých arahanů. Pamatuju si, jak mi Uriel kdysi vyprávěl o
+                            prazvláštním jazyce, kterým se ezoterici dorozumívají. Sám Uriel pravidla jazyka zapsal do
+                            slabikáře ezoteriků, který jsem si jednou na návštěvě u Uriela pročítal. Možná si ještě
+                            pamatuju pár slov. Hm, arahani jsou sice osvícené bytosti, ale s orky jsou na ostří nože. Už
+                            několik let zápolí o to, kdo ovládne střed údolí orků. Orci o střed usilují hlavně pro to,
+                            že chtějí vybírat mýtné pro vstup do chrámu. Díky tomu, že ezoterici ovládají hadí jazyk,
+                            přidali se k nim i monstra z pouště, které vylézají z kamenů stínů a ezoterici tak statečně
+                            brání střed údolí ještě od doby, co byl opičí dungeon v Bakře přístupný. Jo, to byly časy.
+                            Kdysi byla koňská medaile za pár šupů, dnes je opičí dungeon zavalený kameny a tak je koňská
+                            medaile cennější komodita než samotná opičí
+                            krev.</p>
+                        <p>"Měl bych přestat přemýšlet nad tím co bylo a soustředit se na to co je," řekl jsem si. Došel
+                            jsem za nejbližší skupinou arahanů a řekl jsem jejich řečí: "Orci vám chtít vzít zlaté vaše
+                            pokladnice. Orci útok plánovat a vzít. Pokladnice v nebezpečí." Z toho, že arahani tasili
+                            zbraně a dívali se směrem na černé orky jsem pochopil, že se na ně chystají ihned zaútočit.
+                            Bohužel z výrazu arahana, kterému jsem všechno říkal, jsem pochopil, že musím jít s nimi.
+                        </p>
+                        <p>Běžel jsem tedy s arahany na orky, ale věděl jsem, že nemám šanci. Neměl jsem zbroj ani
+                            pořádnou zbraň. Těsně před střetem s orky jsem použil pádit. Ale místo toho abych se naběhl
+                            na na černýho orka, který na mě už napřahoval svůj sekáček, jsem si to zamířil přímo do
+                            hlubokého křoví, kam jsem zahučel. Vžum. Nikdo si toho v tom zápalu boje ani nevšiml.
+                            Všechno jsem to pozoroval z povzdálí v bezpečí.</p>
+                        <p>Když se domlátili, vkradl jsem se na místo bitky a sesbíral 10 zubů černých orků. "A je to.
+                            Teď už mě čeká jenom dlouhá cesta domů." Z údolí orků je to pěšky pořádná štřeka. Navíc
+                            slunce nad obzorem pálí jako ohnivý tygr. Všiml jsem si, že
+                            jeden ork měl u sebe lístek na koně. Nejbližší Pacholek je sice až ve městě, ale je to
+                            cestou, tak aspoň zbytek cesty si zkrátím jízdou na koni. Projít celým orčím údolím a dostat
+                            se až do města k Pacholkovi mi zabralo skoro celý čas, který mi na doručení zásilky zbýval.
+                            U pacholka jsem směnil lístek za koně, a mohl jsem vesele cválat k biologovi. V cestě mi
+                            stálo už
+                            jenom nespočet stánků které blokovaly cestu od obchodnice až ke skladu, ale když jsem se tím
+                            mumrajem prodral, biologův stan byl už na dohled.</p>
+                    </div>
+                    <div class="chapter-end"><span class="endmark">✦</span><span>Konec kapitoly</span><span
+                            class="endmark">✦</span></div>
+                </section>
+                <section class="chapter" id="kapitola-4">
+                    <div class="chapter-heading"><span class="chapter-kicker">Kapitola čtvrtá</span>
+                        <h2>probuzení</h2>
+                    </div>
+                    <div class="prose">
+                        <p>Biolog byl jako na trní. Ranní zásilka obsahující předměty na výzkum dorazila poškozená.
+                            Ledové kuličky z hory Sohan byly rozteklé a zelkovy větve z červeného lesa byly polámané.
+                            Doufal, že alespoň já, respektive zuby orka, mu zlepší náladu.</p>
+                        <p>Když mě zahlídl jak cválám polomrtvý na koni, odložil četbu poznámek vůdců, vzal si mikroskop
+                            na zuby orků a vylezl ze stanu. "Kohopak nám to lučištnice bílé přísahy vedou?" popichoval
+                            mě. "Omluv můj humor. Jsem rád, že tě vidím. Doufám, že máš všech 5 pohromadě, teda všech
+                            10," znovu zavtipkoval biolog. Slezl jsem z koně, a předal Biologovi sáček se zuby. "A
+                            klidně se nima udav," řekl jsem si v duchu.</p>
+                        <p>Biolog si vzal sáček, vysypal si zuby do dlaně a začal se jimi prohrabávat.</p>
+                        <p>"Deset zubů jsem přinesl, a to ve slíbený čas. Je čas na výplatu, biologu," řekl jsem. "Ale
+                            tenhle zub je nějaký špatný, tudíž jsi jich přinesl jenom devět. Jistě už víš, co tě čeká,"
+                            Biolog se na mě pousmál. Všechno mi to došlo. Biolog si nedělal srandu když mi říkal, že si
+                            při neúspěchu vezme moje zuby.</p>
+                        <p>"Myslíš to vážně?" zeptal jsem se Biologa. "Chceš těma svýma ručičkama s prstíkama tenkýma
+                            jak
+                            špendlíky zápolit se mnou?" I když jsem vyřízený z dlouhé výpravy, vyřídím tě raz dva"
+                            sdělil jsem Biologovi. "Mě možná ano, mě možná ano, auráčku. Haha," zasmál se Biolog. </p>
+                        <p>V tom jsem uslyšel kroky, silné jako by to bylo snad samotný Goo-Pae. Ale byl to, pro mě
+                            bohužel, někdo mnohem horší. KOVÁŘ. V levé ruce držel obrovské kleště a v pravé
+                            ruce kladivo. Na hlavě kladiva byly přilepené zbytky FMS který kovář ráno
+                            rozmlátil a kleště byly rožhaveny do běla jako srst Scrofy. Kovář se ke mě přiblížil, dlouze
+                            a upřeně se na mě podíval a řekl: "Dobrou noc."</p>
+                        <p>Probudil jsem se, ani nevím jak, na mostě. Bez věcí, bez oblečení, bez zubů. V inventáři
+                            yangy sotva na červený elixíry typu S.</p>
+                    </div>
+
+                </section>
+            </article>
+
+        </div>
+    </main>
+    <script>
+        const root = document.documentElement;
+        const fontSelect = document.getElementById('font-family');
+        const fontSize = document.getElementById('font-size');
+        const lineHeight = document.getElementById('line-height');
+        const textWidth = document.getElementById('text-width');
+        const fontStacks = {
+            literata: "'Literata', Georgia, serif",
+            georgia: "Georgia, 'Times New Roman', serif",
+            palatino: "'Palatino Linotype', Palatino, 'Book Antiqua', serif",
+            garamond: "'Apple Garamond', 'EB Garamond', Garamond, serif",
+            times: "'Times New Roman', Times, serif",
+            sans: "'DM Sans', Arial, sans-serif",
+            verdana: "Verdana, Geneva, sans-serif",
+            system: "system-ui, sans-serif"
+        };
+        fontSelect.addEventListener('change', () => root.style.setProperty('--reader-font', fontStacks[fontSelect.value]));
+        fontSize.addEventListener('input', () => { root.style.setProperty('--reader-size', `${fontSize.value}px`); document.getElementById('font-size-value').textContent = `${fontSize.value} px`; });
+        lineHeight.addEventListener('input', () => { const val = Number(lineHeight.value) / 10; root.style.setProperty('--reader-leading', val); document.getElementById('line-height-value').textContent = val.toFixed(1).replace('.', ','); });
+        textWidth.addEventListener('input', () => { root.style.setProperty('--reader-width', `${textWidth.value}px`); document.getElementById('text-width-value').textContent = `${textWidth.value} px`; });
+        const backgroundColor = document.getElementById('background-color');
+        backgroundColor.addEventListener('input', () => {
+            document.body.dataset.theme = 'custom';
+            document.body.style.setProperty('--paper', backgroundColor.value);
+            const hex = backgroundColor.value.slice(1);
+            const channels = [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255)
+                .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+            const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+            document.body.style.setProperty('--ink', luminance < 0.34 ? '#f0eee7' : '#292b28');
+            document.body.style.setProperty('--muted', luminance < 0.34 ? '#b7b9ae' : '#777a72');
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.remove('selected');
+                option.setAttribute('aria-pressed', 'false');
+            });
+        });
+        document.querySelectorAll('.theme-option').forEach(button => button.addEventListener('click', () => {
+            document.body.style.removeProperty('--paper');
+            document.body.style.removeProperty('--ink');
+            document.body.style.removeProperty('--muted');
+            document.body.dataset.theme = button.dataset.theme;
+            backgroundColor.value = button.dataset.theme === 'light' ? '#f6f3ed' : button.dataset.theme === 'sepia' ? '#eee5d6' : '#202422';
+            document.querySelectorAll('.theme-option').forEach(option => { const selected = option === button; option.classList.toggle('selected', selected); option.setAttribute('aria-pressed', selected); });
+        }));
+        document.querySelectorAll('.align-button').forEach(button => button.addEventListener('click', () => {
+            document.querySelectorAll('.prose').forEach(prose => prose.style.textAlign = button.dataset.align);
+            document.querySelectorAll('.align-button').forEach(option => { const selected = option === button; option.classList.toggle('selected', selected); option.setAttribute('aria-pressed', selected); });
+        }));
+        const chapters = [...document.querySelectorAll('.chapter')];
+        const chapterLinks = [...document.querySelectorAll('.chapter-link')];
+        const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+            if (entry.isIntersecting) chapterLinks.forEach(link => link.classList.toggle('active', link.hash === `#${entry.target.id}`));
+        }), { rootMargin: '-20% 0px -65% 0px' });
+        chapters.forEach(chapter => observer.observe(chapter));
+        const toggle = document.getElementById('panel-toggle');
+        toggle.addEventListener('click', () => { const open = document.body.classList.toggle('panel-open'); toggle.setAttribute('aria-expanded', open); toggle.setAttribute('aria-label', open ? 'Zavřít nastavení' : 'Otevřít nastavení'); });
+        document.querySelectorAll('.chapter-link').forEach(link => link.addEventListener('click', () => { document.body.classList.remove('panel-open'); toggle.setAttribute('aria-expanded', 'false'); }));
+        document.body.addEventListener('click', event => { if (event.target === document.body && document.body.classList.contains('panel-open')) { document.body.classList.remove('panel-open'); toggle.setAttribute('aria-expanded', 'false'); } });
+    </script>
+</body>
+
+</html>
